@@ -45,7 +45,6 @@ const ICONS: Record<Tab, string> = {
   patterns: "M5 20v-7M12 20V5M19 20v-10",
 };
 
-// Maskot: gumpalan kecil yang warna dan mukanya ikut mood.
 function Buddy({ mood = "netral", size = 56 }: { mood?: string; size?: number }) {
   const mouth: Record<string, string> = {
     netral: "M38 60 Q50 70 62 60",
@@ -76,10 +75,8 @@ function Buddy({ mood = "netral", size = 56 }: { mood?: string; size?: number })
   );
 }
 
-// Potong tulisan user jadi potongan biasa + potongan yang jadi bukti.
 function highlight(text: string, evidence: Evidence[]) {
   const marks: (string | null)[] = new Array(text.length).fill(null);
-  // frasa terpanjang menang kalau tumpang tindih ("capek banget" vs "capek")
   for (const e of [...evidence].sort((a, b) => b.phrase.length - a.phrase.length)) {
     const normalized = text.replace(/’/g, "'");
     for (const m of Array.from(normalized.matchAll(phrasePattern(e.phrase)))) {
@@ -100,14 +97,12 @@ function lastSevenDays(history: Entry[]) {
   return Array.from({ length: 7 }, (_, i) => {
     const d = new Date();
     d.setDate(d.getDate() - (6 - i));
-    // history urut dari terbaru, jadi find() = entri terakhir hari itu
     const entry = history.find((h) => h.ts && new Date(h.ts).toDateString() === d.toDateString());
     return { day: d.toLocaleDateString("en-US", { weekday: "short" }), mood: entry?.dominant };
   });
 }
 
 function Breathing() {
-  // Pola 4-7-8: tarik 4 detik, tahan 7, buang 8.
   const PHASES = [
     { name: "Breathe in", sec: 4, scale: 1 },
     { name: "Hold", sec: 7, scale: 1 },
@@ -169,7 +164,6 @@ export default function Home() {
     try {
       localStorage.setItem("mindlens_fixes", JSON.stringify(next));
     } catch {}
-    // perbarui juga mood tulisan yang lagi dibuka
     if (result) {
       const dominant = applyFixes(result, next).dominant;
       save(history.map((h) => (h.ts === sentTs && h.dominant !== "berat" ? { ...h, dominant } : h)));
@@ -195,6 +189,31 @@ export default function Home() {
   useEffect(() => {
     if (result) resultRef.current?.focus();
   }, [result]);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location.search.includes("demo=1")) {
+      const demo =
+        "deadline tugas numpuk, capek banget, overthinking terus soal nilai, rasanya mentok banget";
+      setText(demo);
+      (async () => {
+        await new Promise((r) => setTimeout(r, 300));
+        const res = await fetch("/api/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: demo }),
+        });
+        const d = await res.json();
+        setSent(demo);
+        setSentTs(Date.now());
+        setResult(d);
+        try {
+          const raw = localStorage.getItem("mindlens_history") || "[]";
+          const next = [{ ts: Date.now(), date: new Date().toLocaleString("id-ID"), text: demo, dominant: d.dominant }, ...JSON.parse(raw)].slice(0, 30);
+          localStorage.setItem("mindlens_history", JSON.stringify(next));
+        } catch {}
+      })();
+    }
+  }, []);
 
   function save(next: Entry[]) {
     setHistory(next);
@@ -228,7 +247,6 @@ export default function Home() {
       save(
         [
           { date: now.toLocaleString("en-US"), ts: now.getTime(), text, felt,
-            // jangan catat pesan berisiko sebagai "netral"
             dominant: data.riskLevel === "urgent" && read.dominant === "netral" ? "berat" : read.dominant,
           },
           ...history,
@@ -245,7 +263,6 @@ export default function Home() {
 
   const view = result && applyFixes(result, fixes);
   const urgent = result?.riskLevel === "urgent";
-  // saat urgent tanpa sinyal mood, jangan bilang "netral"
   const showReading = view && !(urgent && view.dominant === "netral");
 
   const week = lastSevenDays(history);

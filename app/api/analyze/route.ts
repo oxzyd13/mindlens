@@ -6,7 +6,6 @@ export const dynamic = "force-dynamic";
 
 type Body = { text?: string };
 
-// dipakai UI untuk memberi tahu user sebelum tulisannya dikirim
 export function GET() {
   return NextResponse.json({ ai: aiEnabled() });
 }
@@ -28,7 +27,6 @@ export async function POST(req: Request) {
   }
 
   const local: Analysis = analyze(text);
-  // Risiko yang sudah terdeteksi lokal dijawab langsung, tanpa menunggu atau mengirim ke AI.
   const ai = local.riskLevel === "urgent" ? null : await readWithAI(text, local);
   const analysis = ai ?? local;
 

@@ -1,72 +1,46 @@
 # MindLens 🔍🧠
 
-Jurnal curhat dengan analisis **transparan**. Dibuat untuk **United Hacks V8** (Jan 2027), dirancang agar konsep yang sama bisa dipakai ulang untuk **LUNATHON 2027** dan **DOAI National AI Challenge**.
+A journaling app with **transparent** emotional analysis. Built for **United Hacks V8** (Jan 2027) and designed to be reused for **LUNATHON 2027** and the **DOAI National AI Challenge**.
 
-## Premis
+## The premise
 
-Chatbot mental health biasanya jadi "kotak hitam": user cuma lihat jawaban, tanpa tahu mengapa. MindLens membalik itu — setiap analisis selalu menampilkan:
+Mental-health chatbots are usually black boxes: the user only sees an answer, with no idea why. MindLens flips that — every analysis always shows:
 
-1. **Kondisi dominan** (stres / burnout / cemas / sedih / kesepian / netral)
-2. **Alasan** — mengapa sistem sampai pada kesimpulan itu
-3. **Bukti kata** — frasa persis dari tulisan user yang memicu analisis
-4. **Safety layer** — deteksi frasa risiko → tampilkan hotline Indonesia (119 ext. 8) SEBELUM jawaban AI
-5. **Disclaimer** jelas: bukan diagnosis, cermin kesadaran diri
+1. **The dominant state** (stress / burnout / anxiety / sadness / loneliness / neutral)
+2. **The reasoning** — how the system reached its conclusion
+3. **Word evidence** — the exact phrases from the user's entry that triggered the analysis
+4. **A safety layer** — risk-phrase detection → shows the Indonesian hotline (119 ext. 8) BEFORE any AI answer
+5. **A clear disclaimer** — not a diagnosis, a mirror for self-awareness
 
-Konsep interpretable ini diadopsi dari riset [MentalLLaMA](https://github.com/SteveKGYang/MentalLLaMA) (WWW 2024) dan pipeline [EmoLLM](https://github.com/SmartFlowAI/EmoLLM), diskalakan ke ukuran proyek pelajar.
+The interpretability concept is adapted from [MentalLLaMA](https://github.com/SteveKGYang/MentalLLaMA) (WWW 2024) and the [EmoLLM](https://github.com/SmartFlowAI/EmoLLM) pipeline, scaled down to a student-sized project.
 
-## Teknologi
+## Tech
 
 - **Next.js 14** (App Router) + TypeScript + React
-- Engine analisis lokal (`lib/analysis.ts`): lexicon bahasa Indonesia (termasuk slang: "capek banget", "mentok", "gak berharga") + scoring + risk detection
-- **Tanpa API key pun jalan** — AI bersifat opsional. Riwayat tersimpan di `localStorage` perangkat user (privacy by design)
-- Siap ditingkatkan: `app/api/analyze/route.ts` bisa ditambah LLM (OpenRouter/Gemini) dengan engine lokal sebagai fallback transparan
+- Local analysis engine (`lib/analysis.ts`): Indonesian lexicon (including slang: "capek banget", "mentok", "gak berharga") + scoring + risk detection
+- **Works with no API key at all** — AI is optional. History is stored in the device's `localStorage` (privacy by design)
+- Ready to extend: `app/api/analyze/route.ts` can add an LLM (Gemini/OpenRouter) with the local engine as a transparent fallback
+- Animated **body map** (`app/BodyMap.tsx`): organs react to the dominant mood; artwork adapted from Servier Medical Art (CC BY-SA)
+- User corrections (`lib/insights.ts`): tap a wrong evidence word and the lens updates — locally
 
-## Menjalankan
+## Running
 
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-# atau
+# or
 npm run build && npm run start
 ```
 
-## Struktur
+Optional AI: copy `.env.example` to `.env` and fill in `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL`. Without them the app still works fully offline.
 
-```
-lib/analysis.ts          # engine: lexicon, scoring, reasons, risk detection
-app/api/analyze/route.ts # POST /api/analyze → JSON analisis + hotline bila urgent
-app/page.tsx             # UI: jurnal, hasil transparan, peta mood mingguan
-app/globals.css          # tema tenang (terang + gelap otomatis)
-```
+## Academic honesty (for the AI-use statement)
 
-## Kejujuran akademik (untuk pengisian pernyataan AI)
-
-- Konsep interpretable: terinspirasi MentalLLaMA — dicantumkan sebagai referensi
-- AI assistant dipakai untuk mempercepat penulisan kode; logika lexicon, kategori, dan safety flow dirancang & diuji manual
-- Engine lokal diuji dengan 3 kasus (stres, risiko, netral) — semua terverifikasi
+- Interpretability concept: inspired by MentalLLaMA, listed as a reference
+- An AI assistant was used to speed up writing the code; the lexicon logic, categories, and safety flow were designed and tested manually
+- The local engine was verified with 3 cases (stress, risk, neutral)
 
 ## TODO (post-hackathon)
 
-- [ ] Hook LLM opsional via env var untuk analisis yang lebih kaya
-- [ ] Grafik mood mingguan (bukan hanya daftar)
-- [ ] Ekspor data (user punya datanya sendiri)
-
-## Credits
-
-Organ illustrations adapted (resized, recolored, animated) from [Servier Medical Art](https://smart.servier.com), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), obtained via [bioicons](https://github.com/duerrsimon/bioicons).
-
-## AI reading (optional)
-
-Copy `.env.example` to `.env.local` and fill in `LLM_API_KEY` and `LLM_MODEL` (any OpenAI-compatible API; OpenRouter by default). Restart the server.
-
-- With AI on, journal entries are sent to that provider.
-- Entries flagged by the local risk list are never sent.
-- AI quotes that do not appear in the entry are discarded.
-- If the AI call fails, the local word matcher answers instead.
-
-## Features
-
-- Correctable lens: tap a highlighted word to say what it means for you. Saved on the device and applied to later entries. It never changes risk detection.
-- Trigger map: which topics come up with which moods (two entries or more).
-- Counselor summary: you pick what is included, then print or copy.
-- Voice journaling through the browser speech API (support varies; audio may be processed by the browser vendor).
+- [ ] Weekly mood chart (not just a list)
+- [ ] Data export (users own their data)

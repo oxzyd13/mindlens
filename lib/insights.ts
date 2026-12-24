@@ -1,7 +1,6 @@
-// Koreksi user dan peta pemicu. Semua dihitung di perangkat.
 import { phrasePattern, SUGGESTIONS, type Category } from "./analysis";
 
-export type Fixes = Record<string, string>; // frasa -> kategori, "netral" = bukan perasaan
+export type Fixes = Record<string, string>;
 
 type Reading = {
   dominant: string;
@@ -52,6 +51,6 @@ export function topicMap(entries: { text: string; dominant: string }[]) {
       const [mood, count] = Object.entries(moods).sort((a, b) => b[1] - a[1])[0] ?? ["netral", 0];
       return { topic, total: hits.length, mood, count };
     })
-    .filter((t) => t.total >= 2) // satu tulisan belum jadi pola
+    .filter((t) => t.total >= 2)
     .sort((a, b) => b.total - a.total);
 }

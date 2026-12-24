@@ -1,4 +1,3 @@
-// Pembacaan pakai LLM (server only). Gagal apa pun -> return null, route pakai engine lokal.
 import { phrasePattern, SUGGESTIONS, type Analysis, type Category } from "./analysis";
 
 const CATEGORIES: Category[] = ["stres", "burnout", "cemas", "sedih", "kesepian", "netral"];
@@ -44,7 +43,6 @@ export async function readWithAI(text: string, local: Analysis): Promise<Analysi
     const dominant = out.dominant as Category;
     if (!CATEGORIES.includes(dominant) || typeof out.summary !== "string") throw new Error("bad shape");
 
-    // Hanya terima kutipan yang benar-benar ada di tulisan user (anti halusinasi).
     const haystack = text.replace(/’/g, "'");
     const signals = (Array.isArray(out.signals) ? out.signals : [])
       .map((s: any) => ({
@@ -56,7 +54,6 @@ export async function readWithAI(text: string, local: Analysis): Promise<Analysi
       .slice(0, 6);
     if (dominant !== "netral" && signals.length === 0) throw new Error("no valid quotes");
 
-    // AI boleh menaikkan level risiko, tidak pernah menurunkannya.
     const riskLevel = out.urgent === true ? "urgent" : local.riskLevel === "watch" && dominant !== "netral" ? "watch" : "none";
 
     return {

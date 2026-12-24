@@ -8,7 +8,6 @@ const NAMES: Record<Organ, string> = {
   brain: "Brain", lungs: "Lungs", heart: "Heart", gut: "Stomach", muscles: "Shoulders",
 };
 
-// Tempo animasi (detik) dan organ yang disorot untuk tiap mood. Ilustrasi, bukan pengukuran.
 const MOODS: Record<string, { beat: number; breath: number; hot: Organ[] }> = {
   netral: { beat: 1, breath: 5, hot: [] },
   stres: { beat: 0.65, breath: 2.8, hot: ["heart", "muscles", "brain"] },

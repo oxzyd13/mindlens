@@ -1,8 +1,3 @@
-// MindLens analysis engine.
-// Fully local + explainable: every conclusion lists the exact evidence (matched
-// phrases) so the user can see WHY the system thinks what it thinks.
-// If OPENROUTER_API_KEY (or GEMINI_API_KEY) is set, route.ts can enrich the
-// result with an LLM; this engine stays the transparent fallback.
 
 export type Category =
   | "stres"
@@ -106,7 +101,6 @@ const NAME: Record<Category, string> = {
   sedih: "sadness", kesepian: "loneliness", netral: "neutral",
 };
 
-// Cocokkan kata utuh (plus akhiran umum), supaya "sad" tidak kena di "saddle".
 export function phrasePattern(phrase: string): RegExp {
   const body = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+");
   return new RegExp(`\\b${body}(?:nya|ku|mu|s|ed|ing)?\\b`, "gi");
@@ -123,7 +117,6 @@ export function analyze(rawText: string): Analysis {
     stres: 0, burnout: 0, cemas: 0, sedih: 0, kesepian: 0, netral: 0,
   };
 
-  // Frasa terpanjang dulu; bagian yang sudah terpakai ditutup supaya "so tired" tidak dihitung lagi sebagai "tired".
   let rest = text;
   const all = (Object.entries(LEXICON) as [Exclude<Category, "netral">, string[]][])
     .flatMap(([category, words]) => words.map((phrase) => ({ phrase, category })))
@@ -153,7 +146,6 @@ export function analyze(rawText: string): Analysis {
     reasons.push("Calm entries are useful too. They show what an ordinary day looks like for you.");
   }
 
-  // Risk detection — checked BEFORE suggestions.
   const riskEvidence = RISK_WORDS.filter((w) => text.includes(w));
   let riskLevel: Analysis["riskLevel"] = "none";
   if (riskEvidence.length > 0) riskLevel = "urgent";
