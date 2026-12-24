@@ -38,7 +38,9 @@ const LEXICON: Record<Exclude<Category, "netral">, string[]> = {
     "anxious", "anxiety", "worried", "worry", "scared", "afraid", "nervous", "panic", "overthink", "can't stop thinking", "cant stop thinking", "on edge",
     "cemas", "khawatir", "takut", "overthinking", "over thinking",
     "bingung mau gimana", "deg-degan", "deg degan", "panik", "waswas",
-    "pikiran negatif terus",
+    "pikiran negatif terus", "tidak bisa tidur", "gak bisa tidur", "ga bisa tidur",
+    "nggak bisa tidur", "susah tidur", "tidak bisa nyenyak", "insomnia",
+    "can't sleep", "cant sleep", "insomnia", "can't fall asleep",
   ],
   sedih: [
     "sad", "unhappy", "crying", "cried", "cry", "empty", "disappointed", "heartbroken", "miserable", "worthless", "regret", "lost someone", "feeling down",
