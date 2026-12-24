@@ -6,7 +6,7 @@ import BodyMap from "./BodyMap";
 import { applyFixes, type Fixes } from "@/lib/insights";
 import { Summary, Triggers, VoiceButton } from "./Extras";
 
-type Evidence = { phrase: string; category: string };
+type Evidence = { phrase: string; category: string; why?: string };
 
 type Result = {
   dominant: string;
