@@ -365,8 +365,9 @@ export default function Home() {
                 </div>
                 {felt && felt !== view.dominant && (
                   <p className="compare">
-                    You picked <b>{felt === "netral" ? "Okay" : LABEL[felt]}</b>, but the words point elsewhere.
-                    You know yourself best.
+                    You chose <b>{felt === "netral" ? "Okay" : LABEL[felt]}</b>, and your words
+                    also carry <b>{LABEL[view.dominant]}</b>. These two often travel together —
+                    both readings are worth listening to.
                   </p>
                 )}
                 {result.riskLevel === "watch" && (

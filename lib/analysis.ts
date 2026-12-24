@@ -135,12 +135,25 @@ export function analyze(rawText: string): Analysis {
   const reasons: string[] = [];
   if (dominant !== "netral") {
     const matched = evidence.filter((e) => e.category === dominant);
-    reasons.push(
-      `Phrases like "${matched.slice(0, 3).map((e) => e.phrase).join('", "')}" appear in your writing, and they are usually linked to ${NAME[dominant]}.`
-    );
-    reasons.push(
-      `${matched.length} of the ${evidence.length} word signals found point to ${NAME[dominant]}. You can check each one in the highlights above.`
-    );
+    if (matched.length === 1) {
+      reasons.push(
+        `The phrase "${matched[0].phrase}" often shows up when someone feels ${NAME[dominant]}.`
+      );
+    } else {
+      reasons.push(
+        `Words like "${matched.slice(0, 3).map((e) => e.phrase).join('", "')}" appear in this entry, and they usually point to ${NAME[dominant]}.`
+      );
+    }
+    if (evidence.length > matched.length) {
+      const others = evidence.filter((e) => e.category !== dominant);
+      reasons.push(
+        `There are also ${others.length} other signal${others.length > 1 ? "s" : ""} (${NAME[others[0].category]}) — mixed feelings are normal. Check the highlights above for each one.`
+      );
+    } else if (matched.length > 2) {
+      reasons.push(
+        `All ${matched.length} signals found point the same way, which makes this reading more confident.`
+      );
+    }
   } else {
     reasons.push("No words here point to a particular state, so this reads as neutral.");
     reasons.push("Calm entries are useful too. They show what an ordinary day looks like for you.");
