@@ -7,11 +7,12 @@ export type Category =
   | "kesepian"
   | "netral";
 
-export type Evidence = { phrase: string; category: Category };
+export type Evidence = { phrase: string; category: Category; why: string };
 
 export type Analysis = {
   categories: { name: Category; score: number }[];
   dominant: Category | null;
+  intensity: "mild" | "moderate" | "strong" | "none";
   reasons: string[];
   evidence: Evidence[];
   riskLevel: "none" | "watch" | "urgent";
@@ -101,6 +102,43 @@ const NAME: Record<Category, string> = {
   sedih: "sadness", kesepian: "loneliness", netral: "neutral",
 };
 
+const WHY: Record<Category, string[]> = {
+  stres: [
+    "this is a concrete demand or time pressure, the classic shape of stress",
+    "feeling swamped by obligations points to pressure rather than sadness",
+  ],
+  burnout: [
+    "exhaustion words like this usually mean energy is depleted, not just busy",
+    "losing drive for everything at once is the signature of burnout",
+  ],
+  cemas: [
+    "this phrase describes worry about what might happen — anxiety looks forward",
+    "racing or looping thoughts are one of the clearest anxiety signals",
+  ],
+  sedih: [
+    "this expresses loss or hurt about something that already happened",
+    "words like this usually carry a low, heavy mood rather than worry",
+  ],
+  kesepian: [
+    "this points at disconnection from people, which is the core of loneliness",
+    "feeling unseen by others is different from being tired — it hurts socially",
+  ],
+  netral: [],
+};
+
+function whyFor(category: Exclude<Category, "netral">, i: number): string {
+  const list = WHY[category];
+  return list[i % list.length];
+}
+
+export function intensityOf(counts: Record<Category, number>): Analysis["intensity"] {
+  const total = counts.stres + counts.burnout + counts.cemas + counts.sedih + counts.kesepian;
+  if (total === 0) return "none";
+  if (total <= 2) return "mild";
+  if (total <= 4) return "moderate";
+  return "strong";
+}
+
 export function phrasePattern(phrase: string): RegExp {
   const body = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+");
   return new RegExp(`\\b${body}(?:nya|ku|mu|s|ed|ing)?\\b`, "gi");
@@ -125,7 +163,7 @@ export function analyze(rawText: string): Analysis {
     if (rest.search(phrasePattern(phrase)) === -1) continue;
     rest = rest.replace(phrasePattern(phrase), " | ");
     counts[category] += 1;
-    evidence.push({ phrase, category });
+    evidence.push({ phrase, category, why: whyFor(category, counts[category] - 1) });
   }
 
   const ranked = (Object.entries(counts) as [Category, number][])
@@ -164,11 +202,20 @@ export function analyze(rawText: string): Analysis {
   if (riskEvidence.length > 0) riskLevel = "urgent";
   else if (counts.sedih >= 3 || counts.burnout >= 3) riskLevel = "watch";
 
+  const intensity = intensityOf(counts);
+  if (intensity !== "none") {
+    const labels = { mild: "a light touch of", moderate: "a noticeable amount of", strong: "a lot of" };
+    reasons.unshift(
+      `Overall this entry carries ${labels[intensity]} emotional weight across ${evidence.length} signal${evidence.length > 1 ? "s" : ""}.`
+    );
+  }
+
   const suggestions = SUGGESTIONS[dominant];
 
   return {
     categories: ranked.map(([name, score]) => ({ name, score })),
     dominant,
+    intensity,
     reasons,
     evidence,
     riskLevel,

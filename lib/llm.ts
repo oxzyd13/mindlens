@@ -60,7 +60,7 @@ export async function readWithAI(text: string, local: Analysis): Promise<Analysi
       ...local,
       dominant,
       riskLevel,
-      evidence: signals.map((s: any) => ({ phrase: s.phrase, category: s.category })),
+      evidence: signals.map((s: any) => ({ phrase: s.phrase, category: s.category, why: s.why ?? "" })),
       reasons: [out.summary, ...signals.map((s: any) => `"${s.phrase}": ${s.why}`)],
       suggestions: SUGGESTIONS[dominant],
     };

@@ -317,3 +317,7 @@ mark button { border: 0; background: none; color: inherit; font: inherit; line-h
   .sheet { position: absolute; top: 0; left: 0; right: 0; max-height: none; overflow: visible; border: 0; color: #000; }
 }
 @media (prefers-reduced-motion: reduce) { .recording { animation: none; } }
+
+.whys { padding-left: 20px; margin: 10px 0 0; }
+.whys li { margin: 6px 0; color: var(--muted); }
+.whys b { color: var(--text); }

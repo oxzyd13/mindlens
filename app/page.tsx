@@ -434,6 +434,15 @@ export default function Home() {
                 {view.reasons.map((r, i) => (
                   <p key={i}>{r}</p>
                 ))}
+                {view.evidence.length > 0 && (
+                  <ul className="whys">
+                    {view.evidence.map((e, i) => (
+                      <li key={i}>
+                        <b>"{e.phrase}"</b> — {e.why || "this phrase matches the words used when people feel this way"}
+                      </li>
+                    ))}
+                  </ul>
+                )}
 
                 <h3>Small things to try</h3>
                 <ul className="tries">
